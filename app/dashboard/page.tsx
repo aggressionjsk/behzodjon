@@ -15,7 +15,7 @@ export default function Home() {
     setError("");
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/rewrite", {
+      const res = await fetch("https://backned-3bku.onrender.com/rewrite", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -37,7 +37,7 @@ export default function Home() {
 
   const handleUnlock = async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/rewrite", {
+      const res = await fetch("https://backned-3bku.onrender.com/rewrite", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
