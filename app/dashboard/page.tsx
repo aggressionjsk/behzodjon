@@ -9,18 +9,21 @@ export default function Home() {
   const [canCopy, setCanCopy] = useState(false);
   const [error, setError] = useState("");
 
+  const BACKEND_URL = "https://backned-3bku.onrender.com/rewrite"; // Render backend
+
   const handleRewrite = async () => {
     if (!inputText.trim()) return;
     setLoading(true);
     setError("");
 
     try {
-      const res = await fetch("https://backned-3bku.onrender.com/rewrite", {
+      const res = await fetch(BACKEND_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ text: inputText, style: "natural" }),
+        mode: "cors", // ensures CORS requests
       });
 
       if (!res.ok) throw new Error(`Error ${res.status}`);
@@ -37,21 +40,32 @@ export default function Home() {
 
   const handleUnlock = async () => {
     try {
-      const res = await fetch("https://backned-3bku.onrender.com/rewrite", {
+      const res = await fetch(BACKEND_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "X-UNLOCK-KEY": "dev-unlock-key", // match backend UNLOCK_KEY
         },
         body: JSON.stringify({ text: inputText, style: "natural" }),
+        mode: "cors",
       });
 
       if (!res.ok) throw new Error(`Error ${res.status}`);
+
       const data = await res.json();
       setRewrittenText(data.rewritten_text || "");
       setCanCopy(data.can_copy || false);
     } catch (err: any) {
       setError("❌ Unlock failed.");
+    }
+  };
+
+  const handleCopy = () => {
+    if (canCopy) {
+      navigator.clipboard.writeText(rewrittenText);
+      alert("✅ Text copied!");
+    } else {
+      alert("🚫 Unlock to copy this text!");
     }
   };
 
@@ -100,18 +114,27 @@ export default function Home() {
               {rewrittenText}
             </p>
 
-            {!canCopy && (
-              <button
-                onClick={handleUnlock}
-                className="mt-4 px-4 py-2 bg-blue-300 border-4 border-black shadow-[4px_4px_0px_black] rounded-xl font-bold hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition"
-              >
-                🔓 Unlock to Copy
-              </button>
-            )}
+            <div className="mt-4 flex gap-2">
+              {!canCopy && (
+                <button
+                  onClick={handleUnlock}
+                  className="px-4 py-2 bg-blue-300 border-4 border-black shadow-[4px_4px_0px_black] rounded-xl font-bold hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition"
+                >
+                  🔓 Unlock to Copy
+                </button>
+              )}
+              {canCopy && (
+                <button
+                  onClick={handleCopy}
+                  className="px-4 py-2 bg-green-400 border-4 border-black shadow-[4px_4px_0px_black] rounded-xl font-bold hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition"
+                >
+                  📋 Copy
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
     </main>
   );
 }
-
